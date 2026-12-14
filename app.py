@@ -7,6 +7,8 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 
+st.set_page_config(page_title="Emotion Check-in", page_icon="💬", layout="centered")
+
 # Download NLTK data if not already present
 try:
     nltk.data.find('corpora/stopwords')
@@ -77,25 +79,52 @@ def load_resources():
 ensemble_model, TfidfVectorizer, emotion_labels = load_resources()
 
 # --- Streamlit App ---
-st.title("Emotion Classifier")
-st.write("Enter a sentence below to classify its emotion.")
+st.markdown(
+    """
+    <style>
+    .block-container{max-width:820px;padding-top:2.4rem;padding-bottom:3.5rem}
+    [data-testid="stAppViewContainer"]{background:radial-gradient(ellipse at 12% 0%,rgba(139,92,246,.13),transparent 40%)}
+    .eyebrow{color:#8b5cf6;font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:.76rem}
+    .hero{border:1px solid rgba(139,92,246,.24);border-radius:22px;padding:26px 28px;background:linear-gradient(120deg,rgba(139,92,246,.12),rgba(139,92,246,.025));margin:12px 0 22px}
+    .hero p{font-size:1.03rem;opacity:.78;margin-bottom:0}
+    [data-testid="stTextArea"] textarea{border-radius:14px;line-height:1.6}
+    [data-testid="stButton"] button{border-radius:12px;min-height:3rem;font-weight:700}
+    .result{border-radius:18px;padding:22px;border:1px solid rgba(139,92,246,.25);background:rgba(139,92,246,.08);text-align:center}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-user_input = st.text_area("Your Sentence:", "I am feeling very happy today!")
+st.markdown('<div class="eyebrow">A MOMENT TO CHECK IN</div>', unsafe_allow_html=True)
+st.markdown('<div class="hero">', unsafe_allow_html=True)
+st.title("What’s on your mind?")
+st.markdown("<p>Write a sentence and the model will look for the emotion it expresses.</p>", unsafe_allow_html=True)
+st.markdown("</div>", unsafe_allow_html=True)
 
-if st.button("Classify Emotion"):
-    if user_input:
-        # Preprocess input
-        processed_input = preprocess_text(user_input)
+with st.form("emotion_checkin"):
+    user_input = st.text_area(
+        "Your text",
+        placeholder="For example: I’m looking forward to seeing my friends this weekend.",
+        height=150,
+        max_chars=2000,
+        label_visibility="collapsed",
+    )
+    st.caption("A sentence or two works best. Your text is used to produce this prediction.")
+    submitted = st.form_submit_button("Detect emotion", type="primary", use_container_width=True)
 
-        # Transform using the loaded TfidfVectorizer
-        input_vectorized = TfidfVectorizer.transform([processed_input])
-
-        # Predict emotion
-        prediction = ensemble_model.predict(input_vectorized)
-
-        # Map numerical prediction back to emotion label
-        predicted_emotion = emotion_labels[prediction[0]]
-
-        st.success(f"Predicted Emotion: **{predicted_emotion.capitalize()}**")
+if submitted:
+    if not user_input.strip():
+        st.warning("Add a sentence first, and the model can estimate its emotion.")
     else:
-        st.warning("Please enter some text to classify.")
+        processed_input = preprocess_text(user_input)
+        if not processed_input.strip():
+            st.warning("Try adding a few words beyond numbers, punctuation, or emojis.")
+        else:
+            input_vectorized = TfidfVectorizer.transform([processed_input])
+            prediction = ensemble_model.predict(input_vectorized)
+            predicted_emotion = emotion_labels[prediction[0]]
+            st.markdown('<div class="result">', unsafe_allow_html=True)
+            st.caption("MODEL ESTIMATE")
+            st.subheader(f"This text may express {predicted_emotion.capitalize().lower()}.")
+            st.markdown('</div>', unsafe_allow_html=True)
+            st.caption("This is an automated estimate from text and may not reflect how you actually feel.")
