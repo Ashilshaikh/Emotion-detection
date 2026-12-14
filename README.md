@@ -30,6 +30,8 @@ Hyperparameter tuning was performed using `GridSearchCV` for SVM, RandomForest, 
 
 ## How to Run the Streamlit App (Locally or on Colab)
 
+The saved scikit-learn models use an older tree serialization format. Keep the deployment on Python 3.11 and install the pinned scikit-learn version from `requirements.txt`. If this Streamlit Community Cloud app is already deployed with another Python version, update its Python version in the app settings; changing Python requires redeploying the app.
+
 ### Prerequisites
 
 - Python 3.x
