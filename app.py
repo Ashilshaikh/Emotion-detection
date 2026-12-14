@@ -96,10 +96,8 @@ st.markdown(
 )
 
 st.markdown('<div class="eyebrow">A MOMENT TO CHECK IN</div>', unsafe_allow_html=True)
-st.markdown('<div class="hero">', unsafe_allow_html=True)
 st.title("What’s on your mind?")
 st.markdown("<p>Write a sentence and the model will look for the emotion it expresses.</p>", unsafe_allow_html=True)
-st.markdown("</div>", unsafe_allow_html=True)
 
 with st.form("emotion_checkin"):
     user_input = st.text_area(
